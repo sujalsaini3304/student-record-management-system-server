@@ -1,16 +1,17 @@
 const express = require("express");
 const dotenv = require("dotenv");
-const { default: mongoose } = require("mongoose");
+// const { default: mongoose } = require("mongoose");
 const { Student } = require("../model/db.model");
+const dbConnect = require("../model/db.connection");
 
 const router = express.Router();
 dotenv.config({
   path: ".env",
 })
 
-mongoose.connect(process.env.MONGODB_URI, { dbName: "student_record_management" })
-  .then(() => console.log("Connected to MongoDB."))
-  .catch(err => console.error("MongoDB connection failed:", err));
+// mongoose.connect(process.env.MONGODB_URI, { dbName: "student_record_management" })
+//   .then(() => console.log("Connected to MongoDB."))
+//   .catch(err => console.error("MongoDB connection failed:", err));
 
 
 // router.get("/", (req, res) => {
@@ -20,10 +21,8 @@ mongoose.connect(process.env.MONGODB_URI, { dbName: "student_record_management" 
 //   })
 // })
 
-
-
-
 router.get("/students", async (req, res) => {
+  await dbConnect();
   const allStudents = await Student.find(); // returns an array
   res.status(200).json({
     data: allStudents,
@@ -32,6 +31,7 @@ router.get("/students", async (req, res) => {
 });
 
 router.put("/student/:id", async (req, res) => {
+  await dbConnect();
   const { id } = req.params;
   const { name, course, age, city } = req.body;
 
@@ -57,6 +57,7 @@ router.put("/student/:id", async (req, res) => {
 
 
 router.delete("/student/:id", async (req, res) => {
+  await dbConnect();
   const { id } = req.params;
 
   try {
@@ -76,6 +77,7 @@ router.delete("/student/:id", async (req, res) => {
 
 
 router.post("/add/student", async (req, res) => {
+  await dbConnect();
 
   const { name, course, age, city } = req.body;
 
